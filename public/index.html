@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="DuoMart: Game co-op mengelola supermarket berdua bergaya Overcooked! Bisa dimainkan solo, lokal, maupun online dengan kode ruangan di Android & iOS." />
+  <meta name="theme-color" content="#ff7a45" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DuoMart" />
+
+  <title>DuoMart — Co-op Supermarket</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <main id="app" class="app-shell">
+    <!-- Full-viewport 2.5D Canvas -->
+    <canvas id="gameCanvas" aria-label="Arena Supermarket DuoMart"></canvas>
+
+    <!-- Portrait Orientation Helper (mobile only) -->
+    <div id="rotateHint" class="rotate-hint" aria-live="polite">
+      <div class="rotate-card">
+        <div class="rotate-icon">📱↻</div>
+        <h2>Putar ke Landscape</h2>
+        <p>DuoMart paling seru dimainkan mendatar supaya rak, kasir, dan kontrol jempol terlihat lega.</p>
+      </div>
+    </div>
+
+    <!-- Top Gameplay HUD -->
+    <header id="screenHud" class="hud hidden">
+      <div class="hud-left">
+        <div class="hud-chip chip-day" id="hudDay">Hari 1</div>
+        <div class="hud-chip chip-timer" id="hudTimer">1:35</div>
+        <div class="hud-chip chip-combo hidden" id="hudCombo">x2 COMBO</div>
+        <div class="hud-chip chip-room hidden" id="hudRoomPill">ROOM ----</div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-chip chip-money">💰 <span id="hudMoney">$40</span></div>
+        <div class="hud-chip chip-served">🛍️ <span id="hudServed">0</span></div>
+        <button id="botToggleBtn" class="hud-btn" type="button" title="Aktif/nonaktifkan Partner AI">🤖 Partner: ON</button>
+        <button id="muteBtn" class="hud-btn hud-icon-btn" type="button" aria-label="Suara">🔊</button>
+        <button id="btnHome" class="hud-btn hud-icon-btn" type="button" aria-label="Menu">🏠</button>
+      </div>
+    </header>
+
+    <!-- Rush Hour Banner -->
+    <div id="rushBanner" class="rush-banner hidden" aria-live="assertive">
+      <span>🔥 JAM RAMAI! +25% TIPS 🔥</span>
+    </div>
+
+    <!-- Touch & Quick-Action Controls (visible during gameplay) -->
+    <section id="touchControls" class="touch-layer hidden" aria-label="Kontrol Permainan">
+      <!-- Virtual Joystick (bottom-left) -->
+      <div id="joyZone" class="joy-zone" role="application" aria-label="Joystick Gerak">
+        <div class="joy-ring"></div>
+        <div id="joyKnob" class="joy-knob"></div>
+      </div>
+
+      <!-- Emote Strip (bottom-center) -->
+      <div class="emote-strip" aria-label="Reaksi Cepat">
+        <button class="emote-btn" data-emote="👍" type="button" aria-label="Oke">👍</button>
+        <button class="emote-btn" data-emote="🔥" type="button" aria-label="Semangat">🔥</button>
+        <button class="emote-btn" data-emote="😅" type="button" aria-label="Waduh">😅</button>
+        <button class="emote-btn" data-emote="❤️" type="button" aria-label="Mantap">❤️</button>
+      </div>
+
+      <!-- Action & Dash (bottom-right) -->
+      <div class="action-cluster">
+        <button id="dashBtn" class="btn-dash" type="button">
+          <span class="btn-icon">💨</span>
+          <span class="btn-sub">DASH</span>
+        </button>
+        <button id="actionBtn" class="btn-action" type="button">
+          <span id="actionIcon" class="btn-icon">✋</span>
+          <span id="actionLabel" class="btn-sub">AKSI</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Title / Main Menu Overlay -->
+    <section id="screenMenu" class="overlay">
+      <div class="menu-card">
+        <div class="menu-hero">
+          <img src="/icons/logo.png" alt="DuoMart Mascots" class="menu-logo" />
+          <div class="menu-title-group">
+            <h1>DuoMart</h1>
+            <p class="menu-tagline">Kelola supermarket berdua — santai tapi bikin deg-degan!</p>
+            <div class="menu-meta">
+              <span id="menuSaveInfo" class="save-pill">Hari 1 • Kas $40</span>
+              <button id="btnResetSave" class="link-btn" type="button">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btnPlaySolo" class="game-btn btn-primary" type="button">
+            <span>▶</span> Solo (+ Partner AI)
+          </button>
+          <button id="btnOpenOnline" class="game-btn btn-mint" type="button">
+            <span>🌐</span> Online (2 HP)
+          </button>
+          <button id="btnPlayLocal" class="game-btn btn-sun" type="button">
+            <span>🎮</span> Lokal (1 Layar)
+          </button>
+        </div>
+
+        <div class="menu-footer">
+          <span class="hint-text">⌨️ PC: WASD + Space + Shift &nbsp;|&nbsp; 📱 HP: Joystick + Tombol Aksi</span>
+          <button id="installBtn" class="install-chip hidden" type="button">📲 Install App</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Online Room Lobby Overlay -->
+    <section id="screenLobby" class="overlay hidden">
+      <div class="panel-card">
+        <h2>🌐 Co-op Online (2 HP)</h2>
+        <p id="lobbyStatus" class="panel-sub">Buat ruangan baru atau masukkan kode teman.</p>
+
+        <div id="lobbyCodeWrap" class="code-box hidden">
+          <span class="code-label">KODE RUANGAN</span>
+          <strong id="lobbyCode" class="code-value">----</strong>
+          <button id="btnCopyCode" class="tiny-btn" type="button">Salin</button>
+        </div>
+
+        <div class="lobby-split">
+          <button id="btnCreateRoom" class="game-btn btn-mint" type="button">➕ Buat Ruangan</button>
+          <div class="join-row">
+            <input id="joinCodeInput" class="code-input" type="text" maxlength="4" placeholder="KODE" autocomplete="off" />
+            <button id="btnJoinRoom" class="game-btn btn-primary" type="button">Masuk</button>
+          </div>
+        </div>
+
+        <div class="panel-actions">
+          <button id="btnLobbyBack" class="game-btn btn-soft" type="button">← Kembali</button>
+          <button id="lobbyStartBtn" class="game-btn btn-sun" type="button" disabled>Mulai</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- End-of-Day Summary & Upgrade Shop -->
+    <section id="screenSummary" class="overlay hidden">
+      <div class="panel-card summary-card">
+        <div class="summary-head">
+          <div>
+            <h2 id="summaryTitle">Hari 1 Selesai!</h2>
+            <div id="summaryStars" class="stars">⭐⭐☆</div>
+          </div>
+          <div class="wallet-badge">Kas: <strong id="sumWallet">$40</strong></div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-pill">Pendapatan <strong id="sumEarned">$0</strong></div>
+          <div class="stat-pill">Dilayani <strong id="sumServed">0</strong></div>
+          <div class="stat-pill">Bonus Tips <strong id="sumTips">$0</strong></div>
+          <div class="stat-pill">Pergi <strong id="sumLost">0</strong></div>
+        </div>
+
+        <h3 class="shop-heading">🛠️ Upgrade Toko Bersama</h3>
+        <div id="upgradeGrid" class="upgrade-grid"></div>
+
+        <div class="panel-actions">
+          <button id="btnSummaryMenu" class="game-btn btn-soft" type="button">Menu Utama</button>
+          <button id="nextDayBtn" class="game-btn btn-primary" type="button">Buka Hari 2 ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
