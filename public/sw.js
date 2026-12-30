@@ -1,19 +1,20 @@
-const CACHE_NAME = 'duomart-v1';
+const CACHE_NAME = 'duomart-v2';
 const ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/css/style.css',
-  '/js/config.js',
-  '/js/audio.js',
-  '/js/engine.js',
-  '/js/renderer.js',
-  '/js/input.js',
-  '/js/net.js',
-  '/js/main.js',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/logo.png'
+  './',
+  './index.html',
+  './manifest.json',
+  './css/style.css',
+  './js/vendor/peerjs.min.js',
+  './js/config.js',
+  './js/audio.js',
+  './js/engine.js',
+  './js/renderer.js',
+  './js/input.js',
+  './js/net.js',
+  './js/main.js',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/logo.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -32,7 +33,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  if (url.pathname.startsWith('/ws') || url.pathname === '/health') return;
+  if (url.origin !== location.origin) return;
+  if (url.pathname.endsWith('/ws') || url.pathname.endsWith('/health')) return;
   if (event.request.method !== 'GET') return;
 
   event.respondWith(
@@ -44,6 +46,6 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('/index.html')))
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
   );
 });

@@ -122,21 +122,23 @@ const existingSave = loadLocalSave();
 if (existingSave) engine.loadSave(existingSave);
 
 const net = new NetClient({
-  onRoomCreated: (code) => {
+  onRoomCreated: (code, transport) => {
     localPlayerId = 0;
     lobbyCodeWrap.classList.remove('hidden');
     lobbyCode.textContent = code;
-    lobbyStatus.textContent = 'Menunggu teman bergabung... Kirim kode di atas!';
+    const modeTag = transport === 'p2p' ? ' (Mode P2P langsung)' : '';
+    lobbyStatus.textContent = `Menunggu teman bergabung... Kirim kode di atas!${modeTag}`;
     lobbyStartBtn.disabled = false;
     lobbyStartBtn.textContent = 'Mulai Sekarang (Bisa Tunggu / Solo)';
     hudRoomPill.classList.remove('hidden');
     hudRoomPill.textContent = `ROOM ${code}`;
   },
-  onRoomJoined: (code) => {
+  onRoomJoined: (code, transport) => {
     localPlayerId = 1;
     lobbyCodeWrap.classList.remove('hidden');
     lobbyCode.textContent = code;
-    lobbyStatus.textContent = 'Terhubung! Menunggu Host memulai hari...';
+    const modeTag = transport === 'p2p' ? ' (P2P)' : '';
+    lobbyStatus.textContent = `Terhubung${modeTag}! Menunggu Host memulai hari...`;
     lobbyStartBtn.disabled = true;
     lobbyStartBtn.textContent = 'Menunggu Host...';
     hudRoomPill.classList.remove('hidden');
@@ -415,7 +417,7 @@ installBtn.addEventListener('click', async () => {
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
 

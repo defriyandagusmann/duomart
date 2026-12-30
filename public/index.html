@@ -11,14 +11,14 @@
   <meta name="apple-mobile-web-app-title" content="DuoMart" />
 
   <title>DuoMart — Co-op Supermarket</title>
-  <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" type="image/png" href="/icons/icon-192.png" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
   <main id="app" class="app-shell">
@@ -90,7 +90,7 @@
     <section id="screenMenu" class="overlay">
       <div class="menu-card">
         <div class="menu-hero">
-          <img src="/icons/logo.png" alt="DuoMart Mascots" class="menu-logo" />
+          <img src="./icons/logo.png" alt="DuoMart Mascots" class="menu-logo" />
           <div class="menu-title-group">
             <h1>DuoMart</h1>
             <p class="menu-tagline">Kelola supermarket berdua — santai tapi bikin deg-degan!</p>
@@ -179,6 +179,7 @@
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </main>
 
-  <script type="module" src="/js/main.js"></script>
+  <script src="./js/vendor/peerjs.min.js"></script>
+  <script type="module" src="./js/main.js"></script>
 </body>
 </html>
